@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Añadir recordatorio</title>
+<style>
+  body { font-family: -apple-system, system-ui, sans-serif; margin: 0; padding: 32px 20px;
+         background: #f2f2f7; color: #1c1c1e; text-align: center; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  p  { color: #6e6e73; margin: 0 0 24px; }
+  a.btn { display: inline-block; background: #007aff; color: #fff; text-decoration: none;
+          padding: 14px 28px; border-radius: 12px; font-size: 17px; font-weight: 600; }
+</style>
+</head>
+<body>
+<!-- Página sin datos: la tarea va en el #fragmento del enlace, que el navegador no envía al servidor. -->
+<h1 id="titulo">Añadir recordatorio</h1>
+<p id="fecha"></p>
+<a class="btn" id="btn" href="#">Añadir a Recordatorios</a>
+<script>
+  const ATAJO = "bion";
+  try {
+    let b64 = location.hash.slice(1).replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    const json = new TextDecoder().decode(Uint8Array.from(atob(b64), c => c.charCodeAt(0)));
+    const t = JSON.parse(json);
+    document.getElementById("titulo").textContent = t.titulo || "Tarea";
+    document.getElementById("fecha").textContent = t.fecha ? "Para: " + t.fecha : "";
+    const url = "shortcuts://run-shortcut?name=" + encodeURIComponent(ATAJO) +
+                "&input=text&text=" + encodeURIComponent(json);
+    document.getElementById("btn").href = url;
+    location.href = url;  // intenta abrir el atajo directamente; si no, queda el botón
+  } catch (e) {
+    document.getElementById("titulo").textContent = "Enlace no válido";
+    document.getElementById("btn").style.display = "none";
+  }
+</script>
+</body>
+</html>
