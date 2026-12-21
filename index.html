@@ -44,6 +44,11 @@
                 "&x-error=" + encodeURIComponent(VOLVER);
     document.getElementById("btn").href = url;
     location.href = url;  // intenta abrir el atajo directamente; si no, queda el botón
+    // Intenta cerrar la pestaña cuando se pasa a Atajos. Safari puede no permitirlo;
+    // en ese caso no pasa nada y la pestaña se queda abierta.
+    const cerrar = () => { try { window.close(); } catch (e) {} };
+    document.addEventListener("visibilitychange", () => { if (document.hidden) setTimeout(cerrar, 300); });
+    setTimeout(cerrar, 4000);
     document.getElementById("fecha").textContent = "Al terminar volverás a WhatsApp. Puedes cerrar esta pestaña.";
   } catch (e) {
     document.getElementById("titulo").textContent = "Enlace no válido";
