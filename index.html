@@ -30,10 +30,15 @@
     if (crudo.startsWith("{")) { const t = JSON.parse(crudo); texto = t.texto || t.titulo || "Tarea"; fecha = t.fecha || ""; }
     document.getElementById("titulo").textContent = texto;
     document.getElementById("fecha").textContent = "";
-    const url = "shortcuts://run-shortcut?name=" + encodeURIComponent(ATAJO) +
-                "&input=text&text=" + encodeURIComponent(texto);
+    // x-callback-url: al terminar el atajo, iOS vuelve solo a WhatsApp (x-success).
+    const VOLVER = "whatsapp://";
+    const url = "shortcuts://x-callback-url/run-shortcut?name=" + encodeURIComponent(ATAJO) +
+                "&input=text&text=" + encodeURIComponent(texto) +
+                "&x-success=" + encodeURIComponent(VOLVER) +
+                "&x-error=" + encodeURIComponent(VOLVER);
     document.getElementById("btn").href = url;
     location.href = url;  // intenta abrir el atajo directamente; si no, queda el botón
+    document.getElementById("fecha").textContent = "Al terminar volverás a WhatsApp. Puedes cerrar esta pestaña.";
   } catch (e) {
     document.getElementById("titulo").textContent = "Enlace no válido";
     document.getElementById("btn").style.display = "none";
