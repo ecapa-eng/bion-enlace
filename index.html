@@ -22,12 +22,18 @@
 <script>
   const ATAJO = "bion";
   try {
-    let b64 = location.hash.slice(1).replace(/-/g, "+").replace(/_/g, "/");
-    while (b64.length % 4) b64 += "=";
-    const crudo = new TextDecoder().decode(Uint8Array.from(atob(b64), c => c.charCodeAt(0)));
-    // Formato nuevo: el texto tal cual. Formato antiguo: JSON {texto|titulo, fecha}.
-    let texto = crudo, fecha = "";
-    if (crudo.startsWith("{")) { const t = JSON.parse(crudo); texto = t.texto || t.titulo || "Tarea"; fecha = t.fecha || ""; }
+    const h = location.hash.slice(1);
+    let texto, crudo;
+    if (h.startsWith("eyJ")) {
+      // Formato antiguo: base64 de un JSON {texto|titulo}
+      let b64 = h.replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      crudo = new TextDecoder().decode(Uint8Array.from(atob(b64), c => c.charCodeAt(0)));
+      texto = crudo.startsWith("{") ? (JSON.parse(crudo).texto || JSON.parse(crudo).titulo || "Tarea") : crudo;
+    } else {
+      // Formato actual: texto legible, espacios como "_"
+      texto = decodeURIComponent(h.replace(/_/g, " "));
+    }
     document.getElementById("titulo").textContent = texto;
     document.getElementById("fecha").textContent = "";
     // x-callback-url: al terminar el atajo, iOS vuelve solo a WhatsApp (x-success).
