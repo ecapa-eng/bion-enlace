@@ -29,7 +29,7 @@
     document.getElementById("titulo").textContent = t.titulo || "Tarea";
     document.getElementById("fecha").textContent = t.fecha ? "Para: " + t.fecha : "";
     const url = "shortcuts://run-shortcut?name=" + encodeURIComponent(ATAJO) +
-                "&input=text&text=" + encodeURIComponent(json);
+                "&input=text&text=" + encodeURIComponent(t.texto || t.titulo || "Tarea");
     document.getElementById("btn").href = url;
     location.href = url;  // intenta abrir el atajo directamente; si no, queda el botón
   } catch (e) {
